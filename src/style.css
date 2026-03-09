@@ -117,4 +117,23 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  html,
+  body,
+  * {
+    cursor: url("./assets/cursor/star-cursor.svg") 24 24, auto;
+  }
+
+  html {
+  scroll-behavior: smooth;
+  }
+
+  a,
+  button,
+  [role="button"],
+  input[type="submit"],
+  input[type="button"],
+  summary {
+    cursor: url("./assets/cursor/star-cursor.svg") 24 24, pointer;
+  }
 }
