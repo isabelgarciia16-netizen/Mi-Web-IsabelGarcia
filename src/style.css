@@ -133,7 +133,8 @@
   [role="button"],
   input[type="submit"],
   input[type="button"],
-  summary {
+  summary,
+  .cursor-pointer {
     cursor: url("./assets/cursor/star-cursor.svg") 24 24, pointer;
   }
 }

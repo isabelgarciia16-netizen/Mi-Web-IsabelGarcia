@@ -89,7 +89,7 @@ onUnmounted(() => {
           <h1 class="text-5xl md:text-7xl lg:text-8xl leading-[0.9] tracking-tighter">
             Isabel García <br />
             <span class="font-helvetica font-black uppercase text-4xl md:text-6xl lg:text-7xl block mt-2">
-              DESIGNER <br /> 
+              DISEÑADORA <br /> 
             </span>
           </h1>
         </div>
@@ -114,7 +114,7 @@ onUnmounted(() => {
   
   <div class="mb-20">
     <h2 class="text-6xl md:text-8xl lg:text-9xl font-serif italic tracking-tighter opacity-90">
-      About (me)
+      Sobre mí
     </h2>
   </div>
 
@@ -122,18 +122,16 @@ onUnmounted(() => {
     
     <div class="space-y-6">
       <h3 class="font-helvetica font-black uppercase text-[10px] tracking-[0.2em] text-gray-500 border-b border-gray-800 pb-2">
-        Visual Focus
+        Estudios
       </h3>
-      <div class="aspect-square w-full border border-dashed border-gray-700 rounded-full flex items-center justify-center bg-white/5 group hover:border-white transition-all duration-700">
-        <span class="font-helvetica text-[9px] uppercase tracking-widest text-gray-600 group-hover:text-white text-center px-4">
-          [ Espacio para Animación / Render 3D ]
-        </span>
-      </div>
+      <p class="font-serif italic text-lg text-gray-400 leading-snug">
+        Estudio Diseño y Tecnologías en la UPV, Valencia, España.
+      </p>
     </div>
 
     <div class="space-y-6">
       <h3 class="font-helvetica font-black uppercase text-[10px] tracking-[0.2em] text-gray-500 border-b border-gray-800 pb-2">
-        Philosophy
+        Filosofía
       </h3>
       <div class="space-y-4 font-serif italic text-lg text-gray-400 leading-snug">
         <p>"Entiendo el diseño como un sistema: desde la composición editorial hasta la arquitectura de una interfaz web."</p>
@@ -142,7 +140,7 @@ onUnmounted(() => {
 
     <div class="space-y-6">
       <h3 class="font-helvetica font-black uppercase text-[10px] tracking-[0.2em] text-gray-500 border-b border-gray-800 pb-2">
-        Languages
+        Idiomas
       </h3>
       <div class="space-y-4">
         <div>
@@ -151,7 +149,7 @@ onUnmounted(() => {
         </div>
         <div>
           <p class="font-helvetica font-bold text-sm uppercase">Inglés</p>
-          <p class="font-serif italic text-xs text-gray-500">Nivel Avanzadol</p>
+          <p class="font-serif italic text-xs text-gray-500">Nivel avanzado</p>
         </div>
         <div>
           <p class="font-helvetica font-bold text-sm uppercase">Alemán</p>

@@ -12,7 +12,7 @@ Isabel García
 
 <nav class="flex gap-6">
 
-<RouterLink to="/">Home</RouterLink>
+<RouterLink to="/">Inicio</RouterLink>
 
 <RouterLink to="/proyectos">Proyectos</RouterLink>
 

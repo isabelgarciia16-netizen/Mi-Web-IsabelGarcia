@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { infoObras } from './Data' // Importamos tus textos
 import Revista3D from '@/components/layout/Revista3D.vue'
@@ -7,9 +7,6 @@ import Revista3D from '@/components/layout/Revista3D.vue'
 const route = useRoute()
 const selectedObra = ref<{ path: string; src: string } | null>(null) // Para el "Modo Ficha"
 const activeIndex = ref(0)
-watch(selectedObra, () => {
-  activeIndex.value = 0
-})
 
 // 1. CARGA DE IMÁGENES (Lo que ya tenías)
 const allArteModules = import.meta.glob('../../assets/images/ARTE/**/*.{jpg,jpeg,png,JPG,JPEG,PNG}', {
@@ -36,7 +33,10 @@ const currentCatId = computed(() => String(route.params.categoria))
 const currentCatUpper = computed(() => currentCatId.value.toUpperCase())
 
 // 2. FILTRADO (Estructura Simpsons)
-const visibleImages = computed(() => {
+const visibleImages = computed((): { path: string; src: string }[] => {
+  const pushIf = (arr: { path: string; src: string }[], item?: { path: string; src: string }) => {
+    if (item) arr.push(item)
+  }
   const id = currentCatId.value.toUpperCase()
   const folderMap: Record<string, string> = {
     ILUSTRACION: 'ILUSTRACIÓN',
@@ -57,10 +57,10 @@ const visibleImages = computed(() => {
       !img.path.toUpperCase().includes('PROPUESTAS LUJURIA') &&
       !img.path.toUpperCase().includes('MESA DE TRABAJO ')
     )
-    const deduped: typeof images = []
-    if (carteles.length > 0) deduped.push(carteles[0])
-    if (lujuria.length > 0) deduped.push(lujuria[0])
-    if (mesa.length > 0) deduped.push(mesa[0])
+    const deduped: { path: string; src: string }[] = []
+    pushIf(deduped, carteles[0])
+    pushIf(deduped, lujuria[0])
+    pushIf(deduped, mesa[0])
     return [...deduped, ...others]
   }
 
@@ -70,6 +70,7 @@ const visibleImages = computed(() => {
     if (mesa.length > 0) {
       const others = images.filter(img => !img.path.toUpperCase().includes('MESA DE TRABAJO '))
       const first = mesaPreferida ?? mesa[0]
+      if (!first) return others
       return [first, ...others]
     }
   }
@@ -85,15 +86,14 @@ const visibleImages = computed(() => {
 
   if (idNormalized === 'FOTO') {
     const fresa = images.filter(img => img.path.toUpperCase().includes('FRESAS PNG'))
-    const whatsapp = images.filter(img => img.path.toUpperCase().includes('WHATSAPP IMAGE'))
     const resto = images.filter(img =>
       !img.path.toUpperCase().includes('FRESAS PNG') &&
       !img.path.toUpperCase().includes('FRESA 2') &&
       !img.path.toUpperCase().includes('WHATSAPP IMAGE')
     )
-    const deduped: typeof images = []
-    if (fresa.length > 0) deduped.push(fresa[0])
-    if (resto.length > 0) deduped.push(resto[0])
+    const deduped: { path: string; src: string }[] = []
+    pushIf(deduped, fresa[0])
+    pushIf(deduped, resto[0])
     return [...deduped]
   }
 
@@ -105,16 +105,23 @@ const visibleImages = computed(() => {
   return images
 })
 
+const getFileNameFromPath = (path: string) => path.split('/').pop() || ''
+
+const getInitialIndexFromImage = (img: { path: string; src: string }) => {
+  const fileName = getFileNameFromPath(img.path).normalize('NFC')
+  const folder = (img.path.split('/').slice(-2, -1)[0] || '').toUpperCase().normalize('NFC')
+  const entry = Object.values(infoObras).find(obra => {
+    if (obra.categoria.toUpperCase().normalize('NFC') !== folder) return false
+    const fileMatch = obra.file?.normalize('NFC') === fileName
+    const filesMatch = obra.files?.some(f => f.normalize('NFC') === fileName)
+    return fileMatch || filesMatch
+  })
+  const index = entry?.files?.findIndex(f => f.normalize('NFC') === fileName) ?? -1
+  return index >= 0 ? index : 0
+}
+
 const selectImage = (img: { path: string; src: string }) => {
-  if (currentCatUpper.value === 'PINTURA') {
-    const preferida = allArteImages.find(item =>
-      item.path.toUpperCase().includes('/PINTURA/') &&
-      item.path.toUpperCase().includes('IMG_8901')
-    )
-    const anyPintura = allArteImages.find(item => item.path.toUpperCase().includes('/PINTURA/'))
-    selectedObra.value = preferida ?? anyPintura ?? img
-    return
-  }
+  activeIndex.value = getInitialIndexFromImage(img)
   selectedObra.value = img
 }
 
@@ -122,7 +129,7 @@ const selectImage = (img: { path: string; src: string }) => {
 const obraDetalle = computed(() => {
   if (!selectedObra.value) return null
   // Sacamos el nombre del archivo desde la ruta original (no el src compilado)
-  const fileName = selectedObra.value.path.split('/').pop() || ''
+  const fileName = getFileNameFromPath(selectedObra.value.path)
   const baseName = fileName.replace(/\.[^/.]+$/, '')
   const key = baseName.normalize('NFC')
   const folder = (selectedObra.value.path.split('/').slice(-2, -1)[0] || '').toUpperCase().normalize('NFC')
@@ -130,6 +137,14 @@ const obraDetalle = computed(() => {
   const entry = infoObras[compositeKey] ?? infoObras[key] ?? infoObras[baseName]
   if (key === 'DISEÑO SIN TÍTULO-2') return infoObras['IMG_8901'] ?? entry
   if (entry && entry.categoria.toUpperCase().normalize('NFC') === folder) return entry
+  const byFiles = Object.values(infoObras).find(obra => {
+    if (obra.categoria.toUpperCase().normalize('NFC') !== folder) return false
+    const target = fileName.normalize('NFC')
+    const fileMatch = obra.file?.normalize('NFC') === target
+    const filesMatch = obra.files?.some(f => f.normalize('NFC') === target)
+    return fileMatch || filesMatch
+  })
+  if (byFiles) return byFiles
   return Object.values(infoObras).find(
     obra => obra.id.normalize('NFC') === key && obra.categoria.toUpperCase().normalize('NFC') === folder
   ) || null
@@ -138,8 +153,11 @@ const obraDetalle = computed(() => {
   const detailImageSrc = computed(() => {
     if (!selectedObra.value) return ''
     if (!obraDetalle.value) return selectedObra.value.src
-    const fileName = obraDetalle.value.files?.[activeIndex.value] ?? obraDetalle.value.file
-    if (!fileName) return selectedObra.value.src
+  const selectedFile = getFileNameFromPath(selectedObra.value.path).normalize('NFC')
+  const inFiles = obraDetalle.value.files?.some(f => f.normalize('NFC') === selectedFile)
+  if (!inFiles) return selectedObra.value.src
+  const fileName = obraDetalle.value.files?.[activeIndex.value] ?? obraDetalle.value.file
+  if (!fileName) return selectedObra.value.src
     const folder = obraDetalle.value.categoria.toUpperCase()
     const match = allArteImages.find(img =>
       img.path.toUpperCase().normalize('NFC').includes(`/${folder}/`) &&
@@ -169,7 +187,7 @@ const obraDetalle = computed(() => {
         </div>
       </div>
 
-      <div v-else class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         <div
           v-if="currentCatUpper === '3D'"
           class="overflow-hidden bg-gray-100 aspect-[4/5] flex items-center justify-center"
@@ -225,9 +243,6 @@ const obraDetalle = computed(() => {
             {{ obraDetalle?.descriptione || 'Descripción en proceso de redacción para esta pieza de la colección.' }}
           </p>
           
-          <div class="border-l-4 border-black pl-6 py-2 italic text-gray-400">
-            Pieza única de la serie {{ currentCatId }}.
-          </div>
         </div>
       </div>
     </div>

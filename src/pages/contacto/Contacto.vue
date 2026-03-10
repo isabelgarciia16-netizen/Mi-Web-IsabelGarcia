@@ -25,7 +25,7 @@ const handleSubmit = () => {
     
     <div class="mt-12 mb-24">
       <h1 class="text-[14vw] md:text-[12vw] font-helvetica font-black leading-[0.8] tracking-tighter uppercase">
-        Contact <br /> Me
+        Contacta
       </h1>
     </div>
 
@@ -35,7 +35,7 @@ const handleSubmit = () => {
         
         <div class="pb-10 border-b border-gray-100 space-y-8">
           <div>
-            <p class="text-gray-400 mb-2">Email</p>
+            <p class="text-gray-400 mb-2">Correo</p>
             <a href="mailto:isabelgarciia16@gmail.com" class="text-black text-xl lowercase tracking-tighter block hover:opacity-50 transition-opacity">
               isabelgarciia16@gmail.com
             </a>
@@ -57,7 +57,7 @@ const handleSubmit = () => {
         </div>
 
         <div>
-          <p class="text-gray-400 mb-2">Location</p>
+          <p class="text-gray-400 mb-2">Ubicación</p>
           <p class="text-black text-sm">Valencia, España</p>
           <div class="mt-4">
             <div class="w-full aspect-[4/3] overflow-hidden rounded-lg border border-black/10">
@@ -94,7 +94,7 @@ const handleSubmit = () => {
           </div>
 
           <div class="flex flex-col gap-3">
-            <label class="text-[9px] uppercase font-black tracking-widest text-gray-400">Email</label>
+            <label class="text-[9px] uppercase font-black tracking-widest text-gray-400">Correo</label>
             <input v-model="form.email" type="email" required class="border-b border-gray-200 py-3 focus:border-black outline-none transition-all bg-transparent" />
           </div>
 

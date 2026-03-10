@@ -23,7 +23,7 @@ const isSobreMiRoute = computed(() => route.name === "sobreMi")
     </RouterLink>
 
     <nav class="flex gap-6 font-helvetica text-[10px] uppercase tracking-widest font-bold">
-      <RouterLink to="/" class="hover:opacity-50">Home</RouterLink>
+      <RouterLink to="/" class="hover:opacity-50">Inicio</RouterLink>
       <RouterLink to="/proyectos" class="hover:opacity-50">Proyectos</RouterLink>
       <RouterLink to="/sobre-mi" class="hover:opacity-50">Sobre mí</RouterLink>
       <RouterLink to="/contacto" class="hover:opacity-50">Contacto</RouterLink>
@@ -47,7 +47,7 @@ const isSobreMiRoute = computed(() => route.name === "sobreMi")
       </a>
 
       <div class="italic">
-        GRAPHIC DESIGNER
+        DISEÑADORA GRÁFICA
       </div>
       
     </div>

@@ -21,7 +21,7 @@
     <section class="w-full bg-white border-t border-gray-100 px-6 md:px-12 lg:px-20 py-16 md:py-20">
       <div class="w-full max-w-7xl mx-auto">
         <h2 class="font-helvetica uppercase text-3xl md:text-5xl text-black tracking-tight text-left">
-          Galeria
+          Galería
         </h2>
 
         <div class="mt-6 grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
