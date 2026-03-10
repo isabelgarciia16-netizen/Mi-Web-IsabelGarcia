@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const homeEnvelope = new URL('../../assets/images/RECURSOS PORTFOLIO/HOME.jpg', import.meta.url).href
+const homeEnvelope = new URL('../../assets/images/RECURSOS PORTFOLIO/CASICA.jpg', import.meta.url).href
 </script>
 
 <template>
