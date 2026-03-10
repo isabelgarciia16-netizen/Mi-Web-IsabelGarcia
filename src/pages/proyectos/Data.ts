@@ -126,6 +126,31 @@ export const infoObras: Record<string, Obra> = {
       "Propuestas lujuria3.jpg"
     ]
   },
+  "IMG_8901": {
+    id: "IMG_8901",
+    titulo: "Sketchbook 2025",
+    nomen: "Sketchbook 2025",
+    descriptione: "Sketchbook 2025",
+    categoria: "PINTURA",
+    tecnica: "Pintura",
+    file: "Diseño sin título-2.png",
+    files: [
+      "IMG_0265.jpg",
+      "IMG_5223.jpg",
+      "IMG_8892.JPG",
+      "IMG_8893.jpg",
+      "IMG_8894.jpg",
+      "IMG_8895.JPG",
+      "IMG_8896.jpg",
+      "IMG_8897.jpg",
+      "IMG_8901.jpg",
+      "IMG_8902.jpg",
+      "IMG_8903.jpg",
+      "IMG_8906.jpg",
+      "IMG_8909.jpg",
+      "IMG_8918.JPG"
+    ]
+  },
   "CARTELERIA__Mesa de trabajo 1-100": {
     id: "Mesa de trabajo 1-100",
     titulo: "CARTEL LUJURIA",

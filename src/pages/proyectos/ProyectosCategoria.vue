@@ -19,6 +19,7 @@ const allArteModules = import.meta.glob('../../assets/images/ARTE/**/*.{jpg,jpeg
 const allArteImages = Object.entries(allArteModules).map(([path, src]) => ({ path, src }))
 
 const currentCatId = computed(() => String(route.params.categoria))
+const currentCatUpper = computed(() => currentCatId.value.toUpperCase())
 
 // 2. FILTRADO (Estructura Simpsons)
 const visibleImages = computed(() => {
@@ -59,8 +60,30 @@ const visibleImages = computed(() => {
     }
   }
 
+  if (idNormalized === 'PINTURA') {
+    const preferida = allArteImages.find(img =>
+      img.path.toUpperCase().normalize('NFC').includes('DISEÑO SIN TÍTULO-2.PNG')
+    )
+    const fallback = images.find(img => img.path.toUpperCase().includes('IMG_8901'))
+    const cover = preferida ?? fallback
+    if (cover) return [cover]
+  }
+
   return images
 })
+
+const selectImage = (img: { path: string; src: string }) => {
+  if (currentCatUpper.value === 'PINTURA') {
+    const preferida = allArteImages.find(item =>
+      item.path.toUpperCase().includes('/PINTURA/') &&
+      item.path.toUpperCase().includes('IMG_8901')
+    )
+    const anyPintura = allArteImages.find(item => item.path.toUpperCase().includes('/PINTURA/'))
+    selectedObra.value = preferida ?? anyPintura ?? img
+    return
+  }
+  selectedObra.value = img
+}
 
 // 3. LÓGICA DE LA "FICHA" (Como Character.vue)
 const obraDetalle = computed(() => {
@@ -72,24 +95,25 @@ const obraDetalle = computed(() => {
   const folder = (selectedObra.value.path.split('/').slice(-2, -1)[0] || '').toUpperCase().normalize('NFC')
   const compositeKey = `${folder}__${key}`
   const entry = infoObras[compositeKey] ?? infoObras[key] ?? infoObras[baseName]
+  if (key === 'DISEÑO SIN TÍTULO-2') return infoObras['IMG_8901'] ?? entry
   if (entry && entry.categoria.toUpperCase().normalize('NFC') === folder) return entry
   return Object.values(infoObras).find(
     obra => obra.id.normalize('NFC') === key && obra.categoria.toUpperCase().normalize('NFC') === folder
   ) || null
 })
 
-const detailImageSrc = computed(() => {
-  if (!selectedObra.value) return ''
-  if (!obraDetalle.value) return selectedObra.value.src
-  const fileName = obraDetalle.value.files?.[activeIndex.value] ?? obraDetalle.value.file
-  if (!fileName) return selectedObra.value.src
-  const folder = obraDetalle.value.categoria.toUpperCase()
-  const match = allArteImages.find(img =>
-    img.path.toUpperCase().includes(`/${folder}/`) &&
-    img.path.toUpperCase().endsWith(`/${fileName.toUpperCase()}`)
-  )
-  return match?.src ?? selectedObra.value.src
-})
+  const detailImageSrc = computed(() => {
+    if (!selectedObra.value) return ''
+    if (!obraDetalle.value) return selectedObra.value.src
+    const fileName = obraDetalle.value.files?.[activeIndex.value] ?? obraDetalle.value.file
+    if (!fileName) return selectedObra.value.src
+    const folder = obraDetalle.value.categoria.toUpperCase()
+    const match = allArteImages.find(img =>
+      img.path.toUpperCase().normalize('NFC').includes(`/${folder}/`) &&
+      img.path.toUpperCase().normalize('NFC').endsWith(`/${fileName.toUpperCase().normalize('NFC')}`)
+    )
+    return match?.src ?? selectedObra.value.src
+  })
 </script>
 
 <template>
@@ -105,7 +129,7 @@ const detailImageSrc = computed(() => {
         <div 
           v-for="img in visibleImages" 
           :key="img.path"
-          @click="selectedObra = img"
+          @click="selectImage(img)"
           class="cursor-pointer overflow-hidden bg-gray-100 aspect-[4/5]"
         >
           <img :src="img.src" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
