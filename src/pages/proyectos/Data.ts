@@ -181,6 +181,20 @@ export const infoObras: Record<string, Obra> = {
       "_MG_7285.JPEG"
     ]
   },
+  "Letras 3D-01": {
+    id: "Letras 3D-01",
+    titulo: "Creación de tipografía 3D en Blender",
+    nomen: "Creación de tipografía 3D en Blender",
+    descriptione: "Creación de tipografía 3D en Blender",
+    categoria: "3D",
+    tecnica: "3D",
+    files: [
+      "Letras 3D-01.jpg",
+      "Letras 3D-02.jpg",
+      "Letras 3D-03.jpg",
+      "RENDERIZADO copia.png"
+    ]
+  },
   "CARTELERIA__Mesa de trabajo 1-100": {
     id: "Mesa de trabajo 1-100",
     titulo: "CARTEL LUJURIA",

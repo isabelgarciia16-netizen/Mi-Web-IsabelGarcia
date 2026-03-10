@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { infoObras } from './Data' // Importamos tus textos
+import Revista3D from '@/components/layout/Revista3D.vue'
 
 const route = useRoute()
 const selectedObra = ref<{ path: string; src: string } | null>(null) // Para el "Modo Ficha"
@@ -17,6 +18,19 @@ const allArteModules = import.meta.glob('../../assets/images/ARTE/**/*.{jpg,jpeg
 }) as Record<string, string>
 
 const allArteImages = Object.entries(allArteModules).map(([path, src]) => ({ path, src }))
+const model3d = new URL('../../assets/images/ARTE/3D/3dweb.glb', import.meta.url).href
+const revistaPages = computed(() =>
+  allArteImages
+    .filter(img => img.path.toUpperCase().normalize('NFC').includes('/REVISTAS/MOCKUP'))
+    .sort((a, b) => a.path.localeCompare(b.path))
+    .map(img => img.src)
+)
+const viviendaPages = computed(() =>
+  allArteImages
+    .filter(img => img.path.toUpperCase().normalize('NFC').includes('LA VIVIENDA PARA QUIEN LA USA'))
+    .sort((a, b) => a.path.localeCompare(b.path))
+    .map(img => img.src)
+)
 
 const currentCatId = computed(() => String(route.params.categoria))
 const currentCatUpper = computed(() => currentCatId.value.toUpperCase())
@@ -83,6 +97,11 @@ const visibleImages = computed(() => {
     return [...deduped]
   }
 
+  if (idNormalized === '3D') {
+    const preferida = images.find(img => img.path.toUpperCase().includes('LETRAS 3D-01'))
+    if (preferida) return [preferida]
+  }
+
   return images
 })
 
@@ -139,7 +158,29 @@ const obraDetalle = computed(() => {
         <router-link to="/proyectos" class="border border-black px-4 py-2 text-[10px] uppercase font-bold">Volver</router-link>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div v-if="currentCatUpper === 'REVISTAS'" class="mb-10 grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div class="text-center">
+          <h3 class="text-xs uppercase tracking-[0.3em] text-gray-400 mb-4">Mockup Revista</h3>
+          <Revista3D :pages="revistaPages" />
+        </div>
+        <div class="text-center">
+          <h3 class="text-xs uppercase tracking-[0.3em] text-gray-400 mb-4">La Vivienda Para Quien La Usa</h3>
+          <Revista3D :pages="viviendaPages" />
+        </div>
+      </div>
+
+      <div v-else class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div
+          v-if="currentCatUpper === '3D'"
+          class="overflow-hidden bg-gray-100 aspect-[4/5] flex items-center justify-center"
+        >
+          <model-viewer
+            :src="model3d"
+            camera-controls
+            auto-rotate
+            style="width: 100%; height: 100%; background: #f4f4f4;"
+          ></model-viewer>
+        </div>
         <div 
           v-for="img in visibleImages" 
           :key="img.path"
