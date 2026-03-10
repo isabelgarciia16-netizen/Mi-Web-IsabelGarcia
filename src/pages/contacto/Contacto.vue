@@ -59,6 +59,17 @@ const handleSubmit = () => {
         <div>
           <p class="text-gray-400 mb-2">Location</p>
           <p class="text-black text-sm">Valencia, España</p>
+          <div class="mt-4">
+            <div class="w-full aspect-[4/3] overflow-hidden rounded-lg border border-black/10">
+              <iframe
+                title="Mapa UPV"
+                class="h-full w-full"
+                src="https://www.google.com/maps?q=Facultad%20de%20Bellas%20Artes%20UPV%20Valencia&output=embed"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+          </div>
         </div>
 
         <div class="pt-10">
