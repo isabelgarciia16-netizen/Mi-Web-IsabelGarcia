@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { infoObras } from './Data' // Importamos tus textos
 
 const route = useRoute()
-const selectedObra = ref<string | null>(null) // Para el "Modo Ficha"
+const selectedObra = ref<{ path: string; src: string } | null>(null) // Para el "Modo Ficha"
+const activeIndex = ref(0)
+watch(selectedObra, () => {
+  activeIndex.value = 0
+})
 
 // 1. CARGA DE IMÁGENES (Lo que ya tenías)
 const allArteModules = import.meta.glob('../../assets/images/ARTE/**/*.{jpg,jpeg,png,JPG,JPEG,PNG}', {
@@ -19,18 +23,46 @@ const currentCatId = computed(() => String(route.params.categoria))
 // 2. FILTRADO (Estructura Simpsons)
 const visibleImages = computed(() => {
   const id = currentCatId.value.toUpperCase()
-  return allArteImages.filter(img => {
+  const images = allArteImages.filter(img => {
     if (id === 'VISTA-GENERAL') return !img.path.toUpperCase().includes('/FOTOGRAFI')
     return img.path.toUpperCase().includes(`/${id}/`)
   })
+
+  if (id === 'CARTELERIA') {
+    const carteles = images.filter(img => img.path.toUpperCase().includes('CARTEL_TIPOGRAFIA_RGB-'))
+    const lujuria = images.filter(img => img.path.toUpperCase().includes('PROPUESTAS LUJURIA'))
+    const mesa = images.filter(img => img.path.toUpperCase().includes('MESA DE TRABAJO '))
+    const others = images.filter(img =>
+      !img.path.toUpperCase().includes('CARTEL_TIPOGRAFIA_RGB-') &&
+      !img.path.toUpperCase().includes('PROPUESTAS LUJURIA') &&
+      !img.path.toUpperCase().includes('MESA DE TRABAJO ')
+    )
+    const deduped: typeof images = []
+    if (carteles.length > 0) deduped.push(carteles[0])
+    if (lujuria.length > 0) deduped.push(lujuria[0])
+    if (mesa.length > 0) deduped.push(mesa[0])
+    return [...deduped, ...others]
+  }
+
+  return images
 })
 
 // 3. LÓGICA DE LA "FICHA" (Como Character.vue)
 const obraDetalle = computed(() => {
   if (!selectedObra.value) return null
-  // Sacamos el nombre del archivo de la ruta para buscarlo en Data.ts
-  const fileName = selectedObra.value.split('/').pop()?.split('.')[0] || ''
-  return infoObras[fileName]
+  // Sacamos el nombre del archivo desde la ruta original (no el src compilado)
+  const fileName = selectedObra.value.path.split('/').pop() || ''
+  const baseName = fileName.replace(/\.[^/.]+$/, '')
+  const key = baseName.normalize('NFC')
+  return infoObras[key] ?? infoObras[baseName]
+})
+
+const detailImageSrc = computed(() => {
+  if (!selectedObra.value) return ''
+  if (!obraDetalle.value) return selectedObra.value.src
+  const fileName = obraDetalle.value.files?.[activeIndex.value] ?? obraDetalle.value.file
+  if (!fileName) return selectedObra.value.src
+  return `/src/assets/images/ARTE/${obraDetalle.value.categoria.toUpperCase()}/${fileName}`
 })
 </script>
 
@@ -47,7 +79,7 @@ const obraDetalle = computed(() => {
         <div 
           v-for="img in visibleImages" 
           :key="img.path"
-          @click="selectedObra = img.src"
+          @click="selectedObra = img"
           class="cursor-pointer overflow-hidden bg-gray-100 aspect-[4/5]"
         >
           <img :src="img.src" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
@@ -60,12 +92,26 @@ const obraDetalle = computed(() => {
       
       <div class="flex flex-col lg:flex-row gap-16">
         <div class="lg:w-2/3">
-          <img :src="selectedObra" class="w-full h-auto shadow-2xl" />
+          <img :src="detailImageSrc" class="w-full h-auto shadow-2xl" />
+          <div v-if="obraDetalle?.files?.length" class="mt-4 flex items-center gap-2">
+            <button
+              class="border border-black px-3 py-1 text-[10px] uppercase tracking-widest"
+              @click="activeIndex = (activeIndex - 1 + obraDetalle.files.length) % obraDetalle.files.length"
+            >
+              Anterior
+            </button>
+            <button
+              class="border border-black px-3 py-1 text-[10px] uppercase tracking-widest"
+              @click="activeIndex = (activeIndex + 1) % obraDetalle.files.length"
+            >
+              Siguiente
+            </button>
+          </div>
         </div>
 
         <div class="lg:w-1/3">
           <h3 class="text-4xl font-black uppercase mb-4">
-            {{ obraDetalle?.titulo || 'Obra sin título' }}
+            {{ obraDetalle?.nomen || 'Obra sin título' }}
           </h3>
           <p class="text-[10px] uppercase tracking-[0.2em] text-gray-400 mb-8">
             {{ obraDetalle?.tecnica || currentCatId }}

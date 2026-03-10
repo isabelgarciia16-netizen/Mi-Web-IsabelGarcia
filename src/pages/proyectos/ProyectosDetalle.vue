@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router';
 import { infoObras } from './Data'; // Importación relativa corregida
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button/index'; // Ruta según tu captura
 import { ArrowLeft } from 'lucide-vue-next';
 
@@ -10,8 +10,20 @@ const router = useRouter();
 
 // Buscamos la obra por el ID que viene en la URL
 const obra = computed(() => {
-  const id = route.params.id as string;
-  return infoObras[id];
+  const id = decodeURIComponent(route.params.id as string);
+  const key = id.normalize('NFC');
+  return infoObras[key] ?? infoObras[id];
+});
+
+const activeIndex = ref(0);
+watch(obra, () => {
+  activeIndex.value = 0;
+});
+
+const imageSrc = computed(() => {
+  if (!obra.value) return '';
+  const fileName = obra.value.files?.[activeIndex.value] ?? obra.value.file ?? `${obra.value.id}.jpg`;
+  return `/src/assets/images/ARTE/${obra.value.categoria.toUpperCase()}/${fileName}`;
 });
 </script>
 
@@ -24,10 +36,24 @@ const obra = computed(() => {
     <div class="flex flex-col lg:flex-row gap-16">
       <div class="lg:w-1/2">
         <img 
-          :src="`/src/assets/images/ARTE/${obra.categoria.toUpperCase()}/${obra.id}.jpg`" 
+          :src="imageSrc" 
           class="w-full shadow-2xl object-cover" 
           @error="(e: any) => e.target.src = 'https://via.placeholder.com/800x1000?text=Imagen+No+Encontrada'"
         />
+        <div v-if="obra?.files?.length" class="mt-4 flex items-center gap-2">
+          <button
+            class="border border-black px-3 py-1 text-[10px] uppercase tracking-widest"
+            @click="activeIndex = (activeIndex - 1 + obra.files.length) % obra.files.length"
+          >
+            Anterior
+          </button>
+          <button
+            class="border border-black px-3 py-1 text-[10px] uppercase tracking-widest"
+            @click="activeIndex = (activeIndex + 1) % obra.files.length"
+          >
+            Siguiente
+          </button>
+        </div>
       </div>
 
       <div class="lg:w-1/2 space-y-6">
