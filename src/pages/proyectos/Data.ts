@@ -151,6 +151,36 @@ export const infoObras: Record<string, Obra> = {
       "IMG_8918.JPG"
     ]
   },
+  "FRESAS PNG": {
+    id: "FRESAS PNG",
+    titulo: "FOTO ESTUDIO FRESA",
+    nomen: "FOTO ESTUDIO FRESA",
+    descriptione: "Fotografía cartel LUJURIA",
+    categoria: "FOTO",
+    tecnica: "Fotografía",
+    files: [
+      "FRESAS PNG.png",
+      "fresa 2.png",
+      "WhatsApp Image 2026-02-16 at 11.14.40 (2).jpeg"
+    ]
+  },
+  "IMG_4416": {
+    id: "IMG_4416",
+    titulo: "FOTO ESTUDIO",
+    nomen: "FOTO ESTUDIO",
+    descriptione: "Selección fotográfica",
+    categoria: "FOTO",
+    tecnica: "Fotografía",
+    files: [
+      "IMG_4416.JPG",
+      "_MG_7241.JPEG",
+      "_MG_7245.JPEG",
+      "_MG_7255.JPEG",
+      "_MG_7258.JPEG",
+      "_MG_7277.JPEG",
+      "_MG_7285.JPEG"
+    ]
+  },
   "CARTELERIA__Mesa de trabajo 1-100": {
     id: "Mesa de trabajo 1-100",
     titulo: "CARTEL LUJURIA",

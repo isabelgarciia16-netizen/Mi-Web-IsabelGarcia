@@ -69,6 +69,20 @@ const visibleImages = computed(() => {
     if (cover) return [cover]
   }
 
+  if (idNormalized === 'FOTO') {
+    const fresa = images.filter(img => img.path.toUpperCase().includes('FRESAS PNG'))
+    const whatsapp = images.filter(img => img.path.toUpperCase().includes('WHATSAPP IMAGE'))
+    const resto = images.filter(img =>
+      !img.path.toUpperCase().includes('FRESAS PNG') &&
+      !img.path.toUpperCase().includes('FRESA 2') &&
+      !img.path.toUpperCase().includes('WHATSAPP IMAGE')
+    )
+    const deduped: typeof images = []
+    if (fresa.length > 0) deduped.push(fresa[0])
+    if (resto.length > 0) deduped.push(resto[0])
+    return [...deduped]
+  }
+
   return images
 })
 
