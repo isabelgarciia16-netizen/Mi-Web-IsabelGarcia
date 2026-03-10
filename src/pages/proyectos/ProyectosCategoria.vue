@@ -23,9 +23,14 @@ const currentCatId = computed(() => String(route.params.categoria))
 // 2. FILTRADO (Estructura Simpsons)
 const visibleImages = computed(() => {
   const id = currentCatId.value.toUpperCase()
+  const folderMap: Record<string, string> = {
+    ILUSTRACION: 'ILUSTRACIÓN',
+    FOTOGRAFIA: 'FOTOGRAFÍA',
+  }
+  const idNormalized = (folderMap[id] ?? id).normalize('NFC')
   const images = allArteImages.filter(img => {
     if (id === 'VISTA-GENERAL') return !img.path.toUpperCase().includes('/FOTOGRAFI')
-    return img.path.toUpperCase().includes(`/${id}/`)
+    return img.path.toUpperCase().normalize('NFC').includes(`/${idNormalized}/`)
   })
 
   if (id === 'CARTELERIA') {
@@ -44,6 +49,16 @@ const visibleImages = computed(() => {
     return [...deduped, ...others]
   }
 
+  if (idNormalized === 'ILUSTRACIÓN') {
+    const mesa = images.filter(img => img.path.toUpperCase().includes('MESA DE TRABAJO '))
+    const mesaPreferida = mesa.find(img => img.path.toUpperCase().includes('MESA DE TRABAJO 3-100'))
+    if (mesa.length > 0) {
+      const others = images.filter(img => !img.path.toUpperCase().includes('MESA DE TRABAJO '))
+      const first = mesaPreferida ?? mesa[0]
+      return [first, ...others]
+    }
+  }
+
   return images
 })
 
@@ -54,7 +69,13 @@ const obraDetalle = computed(() => {
   const fileName = selectedObra.value.path.split('/').pop() || ''
   const baseName = fileName.replace(/\.[^/.]+$/, '')
   const key = baseName.normalize('NFC')
-  return infoObras[key] ?? infoObras[baseName]
+  const folder = (selectedObra.value.path.split('/').slice(-2, -1)[0] || '').toUpperCase().normalize('NFC')
+  const compositeKey = `${folder}__${key}`
+  const entry = infoObras[compositeKey] ?? infoObras[key] ?? infoObras[baseName]
+  if (entry && entry.categoria.toUpperCase().normalize('NFC') === folder) return entry
+  return Object.values(infoObras).find(
+    obra => obra.id.normalize('NFC') === key && obra.categoria.toUpperCase().normalize('NFC') === folder
+  ) || null
 })
 
 const detailImageSrc = computed(() => {
@@ -62,7 +83,12 @@ const detailImageSrc = computed(() => {
   if (!obraDetalle.value) return selectedObra.value.src
   const fileName = obraDetalle.value.files?.[activeIndex.value] ?? obraDetalle.value.file
   if (!fileName) return selectedObra.value.src
-  return `/src/assets/images/ARTE/${obraDetalle.value.categoria.toUpperCase()}/${fileName}`
+  const folder = obraDetalle.value.categoria.toUpperCase()
+  const match = allArteImages.find(img =>
+    img.path.toUpperCase().includes(`/${folder}/`) &&
+    img.path.toUpperCase().endsWith(`/${fileName.toUpperCase()}`)
+  )
+  return match?.src ?? selectedObra.value.src
 })
 </script>
 

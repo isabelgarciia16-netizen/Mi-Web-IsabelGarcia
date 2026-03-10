@@ -41,10 +41,66 @@ export const infoObras: Record<string, Obra> = {
     id: "IsabelGarcíaComic copia",
     titulo: "Comic",
     nomen: "Comic",
-    descriptione: "Ilustración narrativa, 2020, digital",
+    descriptione: "Ilustración secuencial, 2026, digital",
     categoria: "ILUSTRACIÓN",
     tecnica: "Ilustración",
     file: "IsabelGarcíaComic copia.png"
+  },
+  "Mesa de trabajo 1-100": {
+    id: "Mesa de trabajo 1-100",
+    titulo: "ILUSTRACION NARRATIVA",
+    nomen: "ILUSTRACION NARRATIVA",
+    descriptione: "Elaboración de ilustraciones de novela gráfica coraline: Portada, lomo, contraportada, pagina , doble página y guardas.",
+    categoria: "ILUSTRACIÓN",
+    tecnica: "Ilustración",
+    files: [
+      "Mesa de trabajo 3-100 copia.jpg",
+      "Mesa de trabajo 13-100 copia.jpg",
+      "Mesa de trabajo 2-100 copia.jpg",
+      "Mesa de trabajo 1-100.jpg"
+    ]
+  },
+  "Mesa de trabajo 3-100 copia": {
+    id: "Mesa de trabajo 3-100 copia",
+    titulo: "ILUSTRACION NARRATIVA",
+    nomen: "ILUSTRACION NARRATIVA",
+    descriptione: "Elaboración de ilustraciones de novela gráfica coraline: Portada, lomo, contraportada, pagina , doble página y guardas.",
+    categoria: "ILUSTRACIÓN",
+    tecnica: "Ilustración",
+    files: [
+      "Mesa de trabajo 3-100 copia.jpg",
+      "Mesa de trabajo 13-100 copia.jpg",
+      "Mesa de trabajo 2-100 copia.jpg",
+      "Mesa de trabajo 1-100.jpg"
+    ]
+  },
+  "Mesa de trabajo 13-100 copia": {
+    id: "Mesa de trabajo 13-100 copia",
+    titulo: "ILUSTRACION NARRATIVA",
+    nomen: "ILUSTRACION NARRATIVA",
+    descriptione: "Elaboración de ilustraciones de novela gráfica coraline: Portada, lomo, contraportada, pagina , doble página y guardas.",
+    categoria: "ILUSTRACIÓN",
+    tecnica: "Ilustración",
+    files: [
+      "Mesa de trabajo 3-100 copia.jpg",
+      "Mesa de trabajo 13-100 copia.jpg",
+      "Mesa de trabajo 2-100 copia.jpg",
+      "Mesa de trabajo 1-100.jpg"
+    ]
+  },
+  "Mesa de trabajo 2-100 copia": {
+    id: "Mesa de trabajo 2-100 copia",
+    titulo: "ILUSTRACION NARRATIVA",
+    nomen: "ILUSTRACION NARRATIVA",
+    descriptione: "Elaboración de ilustraciones de novela gráfica coraline: Portada, lomo, contraportada, pagina , doble página y guardas.",
+    categoria: "ILUSTRACIÓN",
+    tecnica: "Ilustración",
+    files: [
+      "Mesa de trabajo 3-100 copia.jpg",
+      "Mesa de trabajo 13-100 copia.jpg",
+      "Mesa de trabajo 2-100 copia.jpg",
+      "Mesa de trabajo 1-100.jpg"
+    ]
   },
   "CARTEL_TIPOGRAFIA_RGB-01": {
     id: "CARTEL_TIPOGRAFIA_RGB-01",
@@ -70,7 +126,7 @@ export const infoObras: Record<string, Obra> = {
       "Propuestas lujuria3.jpg"
     ]
   },
-  "Mesa de trabajo 1-100": {
+  "CARTELERIA__Mesa de trabajo 1-100": {
     id: "Mesa de trabajo 1-100",
     titulo: "CARTEL LUJURIA",
     nomen: "CARTEL LUJURIA",
