@@ -6,9 +6,9 @@ import { RouterLink } from "vue-router"
 
 <header class="flex justify-between items-center p-6 border-b">
 
-<h1 class="text-xl font-bold">
+<RouterLink to="/" class="text-xl font-bold">
 Isabel García
-</h1>
+</RouterLink>
 
 <nav class="flex gap-6">
 

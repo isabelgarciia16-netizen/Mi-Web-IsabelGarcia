@@ -28,18 +28,16 @@
           <RouterLink
             v-for="category in galleryCategories"
             :key="category.id"
-            :to="category.path"
+            :to="`/proyectos/${category.id}`" 
             class="group relative w-full min-h-[120px] md:min-h-[150px] lg:min-h-[180px] border overflow-hidden transition-transform duration-300 hover:scale-[1.015]"
-            :class="category.id === 'vista-general'
-              ? 'border-black'
-              : 'border-black/20 hover:border-black'"
+            :class="category.id === 'vista-general' ? 'border-black' : 'border-black/20 hover:border-black'"
           >
             <img
               :src="getCategoryCover(category.id)"
               class="absolute inset-0 w-full h-full object-cover blur-sm scale-110 opacity-95 saturate-150 brightness-110 contrast-105"
             />
             <span class="absolute inset-0 bg-black/20"></span>
-            <span class="relative z-10 h-full w-full flex items-center justify-center px-3 font-helvetica text-white uppercase tracking-wide text-sm md:text-base lg:text-lg">
+            <span class="relative z-10 h-full w-full flex items-center justify-center px-3 font-helvetica text-white uppercase tracking-wide text-sm md:text-base lg:text-lg text-center">
               {{ category.label }}
             </span>
           </RouterLink>
@@ -52,6 +50,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
+// CARGA DE IMÁGENES AUTOMÁTICA (Para no perder nada)
 const allArteModules = import.meta.glob('../../assets/images/ARTE/**/*.{jpg,jpeg,png,JPG,JPEG,PNG}', {
   eager: true,
   import: 'default',
@@ -61,115 +60,46 @@ const allArteImages = Object.entries(allArteModules)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([path, src]) => ({ path, src }))
 
+// TU FOTO ESPECÍFICA DEL DEGRADADO
 const desenfoque1 = allArteImages.find(({ path }) =>
   path.toLowerCase().includes('dclassic 2025-06-08 101625.676.jpg')
 )?.src ?? ''
 
 const galleryCategories = [
-  { id: 'vista-general', label: 'Vista General', path: '/proyectos/vista-general' },
-  { id: 'carteleria', label: 'Carteleria', path: '/proyectos/carteleria' },
-  { id: 'ilustracion', label: 'Ilustracion', path: '/proyectos/ilustracion' },
-  { id: 'pintura', label: 'Pintura', path: '/proyectos/pintura' },
-  { id: 'foto', label: 'Foto', path: '/proyectos/foto' },
-  { id: '3d', label: '3D', path: '/proyectos/3d' },
-  { id: 'revistas', label: 'Revistas', path: '/proyectos/revistas' },
+  { id: 'vista-general', label: 'Vista General' },
+  { id: 'carteleria', label: 'Carteleria' },
+  { id: 'ilustracion', label: 'Ilustracion' },
+  { id: 'pintura', label: 'Pintura' },
+  { id: 'foto', label: 'Foto' },
+  { id: '3d', label: '3D' },
+  { id: 'revistas', label: 'Revistas' },
 ]
 
-const pickRandom = <T>(items: T[]) => items[Math.floor(Math.random() * items.length)]
-
-const getImagesByCategory = (categoryId: string) => {
-  return allArteImages
-    .filter(({ path }) => {
-      const upperPath = path.toUpperCase()
-      if (categoryId === 'vista-general') return !upperPath.includes('/FOTOGRAFI')
-      if (categoryId === 'carteleria') return upperPath.includes('/CARTELERIA/')
-      if (categoryId === 'ilustracion') return upperPath.includes('/ILUSTR')
-      if (categoryId === 'pintura') return upperPath.includes('/PINTURA/')
-      if (categoryId === 'foto') return upperPath.includes('/FOTO/')
-      if (categoryId === '3d') return upperPath.includes('/3D/')
-      if (categoryId === 'revistas') return upperPath.includes('/REVISTAS/')
-      return false
-    })
-    .map(({ src }) => src)
+// RECUPERAMOS TUS PORTADAS ESPECÍFICAS
+const getCategoryCover = (categoryId: string) => {
+  const pathMap: Record<string, string> = {
+    'revistas': '/REVISTAS/ARCHIVO 15.',
+    'pintura': '/PINTURA/IMG_8901.',
+    'carteleria': '/CARTELERIA/CARTEL_TIPOGRAFIA_RGB-01.',
+    '3d': '/3D/LETRAS 3D-02.',
+    'foto': 'DCLASSIC 2025-06-08 101625.315.'
+  }
+  
+  const search = pathMap[categoryId]
+  if (search) {
+    return allArteImages.find(({ path }) => path.toUpperCase().includes(search.toUpperCase()))?.src ?? desenfoque1
+  }
+  return desenfoque1
 }
-
-const revistasArchivo15Cover = allArteImages.find(({ path }) =>
-  path.toUpperCase().includes('/REVISTAS/ARCHIVO 15.')
-)?.src ?? desenfoque1
-
-const pintura8901Cover = allArteImages.find(({ path }) =>
-  path.toUpperCase().includes('/PINTURA/IMG_8901.')
-)?.src ?? desenfoque1
-
-const ilustracionComicCover = allArteImages.find(({ path }) => {
-  const upperPath = path.toUpperCase()
-  return upperPath.includes('/ILUSTR') && upperPath.includes('COMIC COPIA.')
-})?.src ?? desenfoque1
-
-const carteleriaTipografiaCover = allArteImages.find(({ path }) =>
-  path.toUpperCase().includes('/CARTELERIA/CARTEL_TIPOGRAFIA_RGB-01.')
-)?.src ?? desenfoque1
-
-const letras3d02Cover = allArteImages.find(({ path }) =>
-  path.toUpperCase().includes('/3D/LETRAS 3D-02.')
-)?.src ?? desenfoque1
-
-const fotoDclassicCover = allArteImages.find(({ path }) =>
-  path.toUpperCase().includes('/FOTOGRAFI') && path.toUpperCase().includes('DCLASSIC 2025-06-08 101625.315.')
-)?.src ?? desenfoque1
-
-const categoryCoverMap = new Map(
-  galleryCategories.map((category) => [
-    category.id,
-    category.id === 'revistas'
-      ? revistasArchivo15Cover
-      : category.id === 'carteleria'
-        ? carteleriaTipografiaCover
-      : category.id === 'foto'
-        ? fotoDclassicCover
-      : category.id === '3d'
-        ? letras3d02Cover
-      : category.id === 'pintura'
-        ? pintura8901Cover
-        : category.id === 'ilustracion'
-          ? ilustracionComicCover
-        : pickRandom(getImagesByCategory(category.id)) ?? desenfoque1,
-  ])
-)
-
-const getCategoryCover = (categoryId: string) => categoryCoverMap.get(categoryId) ?? desenfoque1
-
 </script>
 
 <style scoped>
-/* Eliminar bordes blancos de App.vue */
-:deep(main) {
-  padding: 0 !important;
-  max-width: 100% !important;
-}
-
-.font-helvetica {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-}
-
-/* Para que el scroll manual sea muy suave */
-html {
-  scroll-behavior: smooth;
-}
+.font-helvetica { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 
 .hero-blur-image {
   opacity: 0.76;
   filter: blur(5px);
-  transform: scale(1);
-  -webkit-mask-image:
-    radial-gradient(circle at center, rgba(0, 0, 0, 1) 56%, rgba(0, 0, 0, 0.62) 75%, rgba(0, 0, 0, 0.24) 88%, rgba(0, 0, 0, 0) 100%),
-    linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.7) 6%, rgba(0, 0, 0, 1) 16%, rgba(0, 0, 0, 1) 84%, rgba(0, 0, 0, 0.7) 94%, rgba(0, 0, 0, 0) 100%),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.1) 12%, rgba(0, 0, 0, 1) 28%, rgba(0, 0, 0, 1) 72%, rgba(0, 0, 0, 0.1) 88%, rgba(0, 0, 0, 0) 100%);
-  mask-image:
-    radial-gradient(circle at center, rgba(0, 0, 0, 1) 56%, rgba(0, 0, 0, 0.62) 75%, rgba(0, 0, 0, 0.24) 88%, rgba(0, 0, 0, 0) 100%),
-    linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.7) 6%, rgba(0, 0, 0, 1) 16%, rgba(0, 0, 0, 1) 84%, rgba(0, 0, 0, 0.7) 94%, rgba(0, 0, 0, 0) 100%),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.1) 12%, rgba(0, 0, 0, 1) 28%, rgba(0, 0, 0, 1) 72%, rgba(0, 0, 0, 0.1) 88%, rgba(0, 0, 0, 0) 100%);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,1) 56%, rgba(0,0,0,0) 100%);
+  mask-image: radial-gradient(circle at center, rgba(0,0,0,1) 56%, rgba(0,0,0,0) 100%);
 }
 </style>

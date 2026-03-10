@@ -18,7 +18,9 @@ const isSobreMiRoute = computed(() => route.name === "sobreMi")
         : 'border-b bg-white text-black'
     ]"
   >
-    <h1 class="text-xl font-bold font-helvetica uppercase tracking-tighter">Isabel García</h1>
+    <RouterLink to="/" class="text-xl font-bold font-helvetica uppercase tracking-tighter hover:opacity-50">
+      Isabel García
+    </RouterLink>
 
     <nav class="flex gap-6 font-helvetica text-[10px] uppercase tracking-widest font-bold">
       <RouterLink to="/" class="hover:opacity-50">Home</RouterLink>

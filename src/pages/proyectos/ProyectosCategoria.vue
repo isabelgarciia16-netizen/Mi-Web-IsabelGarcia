@@ -1,203 +1,85 @@
-<template>
-  <section class="w-full bg-white px-6 md:px-12 lg:px-20 py-20">
-    <div class="w-full max-w-7xl mx-auto">
-      <div class="flex items-center justify-between gap-4">
-        <h1 class="font-helvetica uppercase text-3xl md:text-5xl text-black tracking-tight text-left">
-          {{ currentCategory.label }}
-        </h1>
-        <RouterLink
-          to="/proyectos"
-          class="shrink-0 px-4 py-2 text-sm md:text-base border border-black text-black hover:bg-black hover:text-white transition-colors"
-        >
-          Volver
-        </RouterLink>
-      </div>
-
-      <div class="mt-6 flex flex-wrap gap-2 md:gap-3">
-        <RouterLink
-          v-for="category in galleryCategories"
-          :key="category.id"
-          :to="category.path"
-          class="px-4 py-2 text-sm md:text-base border transition-colors"
-          :class="currentCategory.id === category.id
-            ? 'bg-black text-white border-black'
-            : 'border-black/20 text-black hover:border-black'"
-        >
-          {{ category.label }}
-        </RouterLink>
-      </div>
-
-      <div v-if="currentCategory.id === 'revistas'" class="mt-10 grid grid-cols-1 xl:grid-cols-2 gap-8">
-        <div>
-          <h3 class="font-helvetica uppercase text-xs tracking-[0.2em] text-black/60 mb-4">La Vivienda</h3>
-          <Revista3D :pages="viviendaImages" />
-        </div>
-
-        <div>
-          <h3 class="font-helvetica uppercase text-xs tracking-[0.2em] text-black/60 mb-4">El pensamiento tipográfico moderno</h3>
-          <Revista3D :pages="mockupImages" />
-        </div>
-      </div>
-
-      <div v-if="currentCategory.id === '3d'" class="mt-10">
-        <div
-          v-if="first3DModel"
-          class="w-full h-[58vh] min-h-[360px] border border-black/10 bg-[#f5f5f5] overflow-hidden"
-        >
-          <component
-            :is="'model-viewer'"
-            :src="first3DModel"
-            camera-controls
-            auto-rotate
-            ar
-            shadow-intensity="1"
-            exposure="1"
-            style="width:100%;height:100%;"
-          />
-        </div>
-
-        <p v-else class="font-helvetica text-sm text-black/70 border border-black/10 p-4">
-          No hay modelo 3D aún. Sube un archivo `.glb` o `.gltf` en `src/assets/images/ARTE/3D` o `src/assets/models`.
-        </p>
-      </div>
-
-      <div class="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-        <article
-          v-for="(img, index) in visibleGalleryImages"
-          :key="`${currentCategory.id}-${index}-${img}`"
-          class="relative aspect-[4/5] bg-[#f4f4f4] overflow-hidden"
-        >
-          <button type="button" class="w-full h-full" @click="openImage(img)">
-            <img :src="img" class="w-full h-full object-cover" />
-          </button>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <div
-    v-if="selectedImage"
-    class="fixed inset-0 z-[9999] bg-black/45 backdrop-blur-md flex items-center justify-center p-4 md:p-10"
-    @click.self="closeImage"
-  >
-    <button
-      type="button"
-      class="absolute top-4 right-4 md:top-8 md:right-8 w-10 h-10 rounded-full bg-white text-black text-xl leading-none hover:opacity-80 transition-opacity"
-      @click="closeImage"
-      aria-label="Cerrar imagen"
-    >
-      ×
-    </button>
-
-    <img
-      :src="selectedImage"
-      class="max-w-[95vw] max-h-[88vh] object-contain shadow-[0_25px_80px_rgba(0,0,0,0.45)]"
-      @click.stop
-    />
-  </div>
-</template>
-
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import Revista3D from '@/components/layout/Revista3D.vue'
-import '@google/model-viewer'
+import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { infoObras } from './Data' // Importamos tus textos
 
 const route = useRoute()
+const selectedObra = ref<string | null>(null) // Para el "Modo Ficha"
 
-const defaultCategory = { id: 'vista-general', label: 'Vista General', path: '/proyectos/vista-general' }
-
-const galleryCategories = [
-  defaultCategory,
-  { id: 'carteleria', label: 'Carteleria', path: '/proyectos/carteleria' },
-  { id: 'ilustracion', label: 'Ilustracion', path: '/proyectos/ilustracion' },
-  { id: 'pintura', label: 'Pintura', path: '/proyectos/pintura' },
-  { id: 'foto', label: 'Foto', path: '/proyectos/foto' },
-  { id: '3d', label: '3D', path: '/proyectos/3d' },
-  { id: 'revistas', label: 'Revistas', path: '/proyectos/revistas' },
-]
-
+// 1. CARGA DE IMÁGENES (Lo que ya tenías)
 const allArteModules = import.meta.glob('../../assets/images/ARTE/**/*.{jpg,jpeg,png,JPG,JPEG,PNG}', {
   eager: true,
   import: 'default',
 }) as Record<string, string>
 
-const allArteImages = Object.entries(allArteModules)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([path, src]) => ({ path, src }))
+const allArteImages = Object.entries(allArteModules).map(([path, src]) => ({ path, src }))
 
-const first3DModel = new URL('../../assets/images/ARTE/3D/3dweb.glb', import.meta.url).href
+const currentCatId = computed(() => String(route.params.categoria))
 
-const currentCategory = computed(() => {
-  const slug = String(route.params.categoria ?? 'vista-general')
-  return galleryCategories.find((category) => category.id === slug) ?? defaultCategory
-})
-
-const visibleGalleryImages = computed(() => {
-  const filtered = allArteImages.filter(({ path }) => {
-    const upperPath = path.toUpperCase()
-
-    if (currentCategory.value.id === 'vista-general') return !upperPath.includes('/FOTOGRAFI')
-    if (currentCategory.value.id === 'carteleria') return upperPath.includes('/CARTELERIA/')
-    if (currentCategory.value.id === 'ilustracion') return upperPath.includes('/ILUSTR')
-    if (currentCategory.value.id === 'pintura') return upperPath.includes('/PINTURA/')
-    if (currentCategory.value.id === 'foto') return upperPath.includes('/FOTO/')
-    if (currentCategory.value.id === '3d') return upperPath.includes('/3D/')
-    if (currentCategory.value.id === 'revistas') return upperPath.includes('/REVISTAS/')
-    return false
+// 2. FILTRADO (Estructura Simpsons)
+const visibleImages = computed(() => {
+  const id = currentCatId.value.toUpperCase()
+  return allArteImages.filter(img => {
+    if (id === 'VISTA-GENERAL') return !img.path.toUpperCase().includes('/FOTOGRAFI')
+    return img.path.toUpperCase().includes(`/${id}/`)
   })
-
-  return filtered.map(({ src }) => src)
 })
 
-const revistasImages = computed(() => {
-  return allArteImages
-    .filter(({ path }) => path.toUpperCase().includes('/REVISTAS/'))
-    .map(({ path, src }) => ({ path, src }))
-})
-
-const viviendaImages = computed(() => {
-  return revistasImages.value
-    .filter(({ path }) => path.toUpperCase().includes('LA VIVIENDA PARA QUIEN LA USA'))
-    .map(({ src }) => src)
-})
-
-const mockupImages = computed(() => {
-  return revistasImages.value
-    .filter(({ path }) => path.toUpperCase().includes('/REVISTAS/MOCKUP'))
-    .sort((a, b) => {
-      const getNumber = (input: string) => {
-        const upper = input.toUpperCase()
-        const match = upper.match(/MOCKUP(\d+)\./)
-        if (match) return Number(match[1])
-        return upper.includes('/MOCKUP.') ? 1 : Number.MAX_SAFE_INTEGER
-      }
-      return getNumber(a.path) - getNumber(b.path)
-    })
-    .map(({ src }) => src)
-})
-
-const selectedImage = ref<string | null>(null)
-
-const openImage = (img: string) => {
-  selectedImage.value = img
-}
-
-const closeImage = () => {
-  selectedImage.value = null
-}
-
-const onKeyDown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape') {
-    closeImage()
-  }
-}
-
-onMounted(() => {
-  window.addEventListener('keydown', onKeyDown)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('keydown', onKeyDown)
+// 3. LÓGICA DE LA "FICHA" (Como Character.vue)
+const obraDetalle = computed(() => {
+  if (!selectedObra.value) return null
+  // Sacamos el nombre del archivo de la ruta para buscarlo en Data.ts
+  const fileName = selectedObra.value.split('/').pop()?.split('.')[0] || ''
+  return infoObras[fileName]
 })
 </script>
+
+<template>
+  <div class="p-10 md:p-20 font-helvetica bg-white min-h-screen">
+    
+    <div v-if="!selectedObra">
+      <div class="flex justify-between items-end mb-12">
+        <h2 class="text-6xl font-black uppercase tracking-tighter">{{ currentCatId }}</h2>
+        <router-link to="/proyectos" class="border border-black px-4 py-2 text-[10px] uppercase font-bold">Volver</router-link>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div 
+          v-for="img in visibleImages" 
+          :key="img.path"
+          @click="selectedObra = img.src"
+          class="cursor-pointer overflow-hidden bg-gray-100 aspect-[4/5]"
+        >
+          <img :src="img.src" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+        </div>
+      </div>
+    </div>
+
+    <div v-else class="max-w-7xl mx-auto py-10">
+      <button @click="selectedObra = null" class="mb-10 uppercase text-[10px] font-bold tracking-widest border-b border-black">← Cerrar Detalle</button>
+      
+      <div class="flex flex-col lg:flex-row gap-16">
+        <div class="lg:w-2/3">
+          <img :src="selectedObra" class="w-full h-auto shadow-2xl" />
+        </div>
+
+        <div class="lg:w-1/3">
+          <h3 class="text-4xl font-black uppercase mb-4">
+            {{ obraDetalle?.titulo || 'Obra sin título' }}
+          </h3>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-gray-400 mb-8">
+            {{ obraDetalle?.tecnica || currentCatId }}
+          </p>
+          <p class="text-xl leading-relaxed mb-8 text-gray-800">
+            {{ obraDetalle?.descriptione || 'Descripción en proceso de redacción para esta pieza de la colección.' }}
+          </p>
+          
+          <div class="border-l-4 border-black pl-6 py-2 italic text-gray-400">
+            Pieza única de la serie {{ currentCatId }}.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</template>
